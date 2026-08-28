@@ -11,6 +11,15 @@ function first<T>(value: T | T[] | null | undefined): T | null {
   return value || null;
 }
 
+function initials(name = "") {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return parts
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+}
+
 export function AdminDashboard() {
   const [partners, setPartners] = useState<PartnerRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -212,48 +221,87 @@ export function AdminDashboard() {
           {loading ? (
             <p>Carregando parceiros...</p>
           ) : (
-            <div className="table-wrap">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Nome</th>
-                    <th>Tipo</th>
-                    <th>Status</th>
-                    <th>Fit</th>
-                    <th>Trilhas</th>
-                    <th>Formatos</th>
-                    <th>Ação</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <div className="partner-list-stack">
+              {filtered.length ? (
+                <div className="partner-card-grid" aria-label="Parceiros cadastrados">
                   {filtered.map((partner) => {
                     const review = first(partner.internal_review);
                     return (
-                      <tr key={partner.id}>
-                        <td>
+                      <Link className="partner-card" href={`/admin/partners/${partner.id}`} key={partner.id}>
+                        {partner.photo_url ? (
+                          <img className="partner-avatar" src={partner.photo_url} alt={`Foto ou logotipo de ${partner.name}`} />
+                        ) : (
+                          <span className="partner-avatar placeholder" aria-hidden="true">
+                            {initials(partner.name) || "K"}
+                          </span>
+                        )}
+                        <span className="partner-card-main">
                           <strong>{partner.name}</strong>
-                          <br />
-                          <span className="hint">{partner.email}</span>
-                        </td>
-                        <td>{partner.type === "person" ? "Pessoa" : "Organização"}</td>
-                        <td>{review?.pipeline_status || "Sem status"}</td>
-                        <td>{review?.fit_kosmai || "Não avaliado"}</td>
-                        <td>
-                          <Tags values={(partner.partner_tracks || []).map((item: any) => item.tracks?.title).filter(Boolean).slice(0, 4)} />
-                        </td>
-                        <td>
-                          <Tags values={(partner.partner_formats || []).map((item: any) => item.formats?.name).filter(Boolean).slice(0, 4)} />
-                        </td>
-                        <td>
-                          <Link className="text-link" href={`/admin/partners/${partner.id}`}>
-                            Abrir
-                          </Link>
-                        </td>
-                      </tr>
+                          <span>{[partner.role, partner.company].filter(Boolean).join(" • ") || partner.email}</span>
+                          <small>{review?.pipeline_status || "Sem status"} · {review?.fit_kosmai || "Não avaliado"}</small>
+                        </span>
+                      </Link>
                     );
                   })}
-                </tbody>
-              </table>
+                </div>
+              ) : (
+                <p>Nenhum parceiro encontrado com os filtros selecionados.</p>
+              )}
+
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Parceiro</th>
+                      <th>Tipo</th>
+                      <th>Status</th>
+                      <th>Fit</th>
+                      <th>Trilhas</th>
+                      <th>Formatos</th>
+                      <th>Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map((partner) => {
+                      const review = first(partner.internal_review);
+                      return (
+                        <tr key={partner.id}>
+                          <td>
+                            <div className="partner-table-name">
+                              {partner.photo_url ? (
+                                <img className="partner-avatar small" src={partner.photo_url} alt={`Foto ou logotipo de ${partner.name}`} />
+                              ) : (
+                                <span className="partner-avatar small placeholder" aria-hidden="true">
+                                  {initials(partner.name) || "K"}
+                                </span>
+                              )}
+                              <span>
+                                <strong>{partner.name}</strong>
+                                <br />
+                                <span className="hint">{partner.email}</span>
+                              </span>
+                            </div>
+                          </td>
+                          <td>{partner.type === "person" ? "Pessoa" : "Organização"}</td>
+                          <td>{review?.pipeline_status || "Sem status"}</td>
+                          <td>{review?.fit_kosmai || "Não avaliado"}</td>
+                          <td>
+                            <Tags values={(partner.partner_tracks || []).map((item: any) => item.tracks?.title).filter(Boolean).slice(0, 4)} />
+                          </td>
+                          <td>
+                            <Tags values={(partner.partner_formats || []).map((item: any) => item.formats?.name).filter(Boolean).slice(0, 4)} />
+                          </td>
+                          <td>
+                            <Link className="text-link" href={`/admin/partners/${partner.id}`}>
+                              Abrir
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>

@@ -15,6 +15,15 @@ function first<T>(value: T | T[] | null | undefined): T | null {
   return value || null;
 }
 
+function initials(name = "") {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return parts
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+}
+
 export function PartnerDetail({ partnerId }: { partnerId: string }) {
   const [partner, setPartner] = useState<any>(null);
   const [review, setReview] = useState<any>({});
@@ -97,8 +106,19 @@ export function PartnerDetail({ partnerId }: { partnerId: string }) {
 
       <section className="admin-main">
         <div className="eyebrow">Curadoria</div>
-        <h1>{partner.name}</h1>
-        <p className="lead">{partner.bio || "Sem mini bio informada."}</p>
+        <div className="partner-profile-hero">
+          {partner.photo_url ? (
+            <img className="partner-avatar large" src={partner.photo_url} alt={`Foto ou logotipo de ${partner.name}`} />
+          ) : (
+            <span className="partner-avatar large placeholder" aria-hidden="true">
+              {initials(partner.name) || "K"}
+            </span>
+          )}
+          <div>
+            <h1>{partner.name}</h1>
+            <p className="lead">{partner.bio || "Sem mini bio informada."}</p>
+          </div>
+        </div>
 
         <div className="detail-grid">
           <div className="form-stack">
@@ -110,6 +130,7 @@ export function PartnerDetail({ partnerId }: { partnerId: string }) {
               <Detail label="Telefone" value={partner.phone} />
               <Detail label="LinkedIn" value={partner.linkedin} />
               <Detail label="Site" value={partner.website} />
+              <Detail label="Foto / logotipo" value={partner.photo_url} />
               <Detail label="Disponibilidade" value={partner.availability} />
               <Detail label="Modalidade" value={(partner.modality || []).join(", ")} />
               <Detail label="Viagens" value={partner.travel_availability} />
